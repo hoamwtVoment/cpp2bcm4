@@ -1,0 +1,12 @@
+set(out "diagnostics/checked-${GRAPH}")
+execute_process(COMMAND "${COMPILER}" "${SOURCE}" --check-ub -o "${out}" --force
+                RESULT_VARIABLE compile TIMEOUT 30)
+if(NOT compile STREQUAL "0")
+ message(FATAL_ERROR "Checked graph compilation failed: ${compile}")
+endif()
+execute_process(COMMAND "${CHECK}" "${GRAPH}" --stdout OUTPUT_VARIABLE normal RESULT_VARIABLE r1 TIMEOUT 30)
+execute_process(COMMAND "${CHECK}" "${out}" --stdout OUTPUT_VARIABLE debug RESULT_VARIABLE r2 TIMEOUT 30)
+if(NOT r1 STREQUAL "0" OR NOT r2 STREQUAL "0" OR NOT normal STREQUAL debug)
+ message(FATAL_ERROR "normal [${normal}] (${r1}) != checked [${debug}] (${r2})")
+endif()
+message(STATUS "${GRAPH}: checked == normal [${debug}]")

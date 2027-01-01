@@ -1,0 +1,11 @@
+# Only invoked for fixed, reviewed fixtures; never execute a user's input.
+execute_process(COMMAND "${REFERENCE}" OUTPUT_VARIABLE expected RESULT_VARIABLE r1 TIMEOUT 10)
+execute_process(COMMAND "${CHECK}" "${GRAPH}" --stdout OUTPUT_VARIABLE actual RESULT_VARIABLE r2 TIMEOUT 10)
+if(NOT r1 STREQUAL "0" OR NOT r2 STREQUAL "0")
+  message(FATAL_ERROR "Reference process exit: ${r1}; graph process exit: ${r2}")
+endif()
+string(REGEX REPLACE "[\r\n]+$" "" expected "${expected}")
+if(NOT expected STREQUAL actual)
+  message(FATAL_ERROR "native [${expected}] != graph [${actual}]")
+endif()
+message(STATUS "native == graph: ${expected}")

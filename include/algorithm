@@ -1,0 +1,81 @@
+#pragma once
+
+// Pointer ranges in project RAM. No allocation or recursion.
+namespace std {
+template<class T> void iter_swap(T *a, T *b) {
+    T t = *a;
+    *a = *b;
+    *b = t;
+}
+
+template<class T> void sort(T *first, T *last) {
+    int count = (int)(last - first);
+    int start = count / 2;
+    while (count > 1) {
+        if (start > 0) {
+            --start;
+        } else {
+            --count;
+            std::iter_swap(first, first + count);
+        }
+        int root = start;
+        while (root * 2 + 1 < count) {
+            int child = root * 2 + 1;
+            if (child + 1 < count && first[child] < first[child + 1])
+                ++child;
+            if (!(first[root] < first[child]))
+                break;
+            std::iter_swap(first + root, first + child);
+            root = child;
+        }
+    }
+}
+
+template<class T, class V> T *lower_bound(T *first, T *last, const V &value) {
+    while (first != last) {
+        T *mid = first + (last - first) / 2;
+        if (*mid < value)
+            first = mid + 1;
+        else
+            last = mid;
+    }
+    return first;
+}
+
+template<class T, class V> T *upper_bound(T *first, T *last, const V &value) {
+    while (first != last) {
+        T *mid = first + (last - first) / 2;
+        if (value < *mid)
+            last = mid;
+        else
+            first = mid + 1;
+    }
+    return first;
+}
+
+template<class T, class V> bool binary_search(T *first, T *last, const V &value) {
+    T *p = std::lower_bound(first, last, value);
+    return p != last && !(value < *p);
+}
+
+template<class T, class V> T *find(T *first, T *last, const V &value) {
+    while (first != last && !(*first == value))
+        ++first;
+    return first;
+}
+
+template<class T, class V> void fill(T *first, T *last, const V &value) {
+    for (; first != last; ++first)
+        *first = value;
+}
+
+template<class T> void reverse(T *first, T *last) {
+    while (first != last) {
+        --last;
+        if (first == last)
+            break;
+        std::iter_swap(first, last);
+        ++first;
+    }
+}
+} // namespace std

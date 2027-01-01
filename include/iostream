@@ -1,0 +1,12 @@
+#pragma once
+namespace std {
+class string;
+struct output {
+    output &operator<<(const string &);
+    template<class T> output &operator<<(T);
+};
+struct input { template<class T> input &operator>>(T&); };
+extern output cout;
+extern input cin;
+extern const char *endl;
+}

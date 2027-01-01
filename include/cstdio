@@ -1,0 +1,9 @@
+#pragma once
+#include "stdio.h"
+namespace std {using ::printf;using ::puts;using ::scanf;}
+namespace std {
+using ::size_t; using ::fread; using ::fwrite;
+using ::FILE; using ::fopen; using ::fclose; using ::fgetc; using ::fputc;
+using ::fputs; using ::fseek; using ::ftell; using ::rewind; using ::feof;
+using ::ferror; using ::clearerr; using ::fflush; using ::remove;
+}

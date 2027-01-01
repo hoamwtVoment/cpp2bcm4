@@ -1,0 +1,13 @@
+start {
+    let n = 5;
+    let r = 1;
+    while n > 1 {
+        r = r * n;
+        n = n - 1;
+    }
+    if !(r != 120) && r / 4 + 2 * 3 == 36 {
+        say("OK");
+    } else {
+        say("X");
+    }
+}

@@ -1,0 +1,7 @@
+#pragma once
+#include <stdlib.h>
+namespace std {
+using ::size_t; using ::malloc; using ::free; using ::realloc; using ::calloc; using ::abs;
+using ::qsort; using ::bsearch;
+using ::abort;
+}

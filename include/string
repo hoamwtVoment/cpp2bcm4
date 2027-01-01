@@ -1,0 +1,113 @@
+#pragma once
+#include <cstdlib>
+#include <cstring>
+namespace std {
+// An owning byte string in the virtual heap. Keep the terminator even for
+// empty strings. There is no host allocator or hidden editor extension.
+class string {
+    char *buf;
+    int used;
+    int room;
+
+    void grow(size_t need) {
+        if (need > 4095)
+            std::abort();
+        if (need <= (size_t)room)
+            return;
+        int next = room * 2 + 1;
+        if (next < (int)need || next > 4095)
+            next = (int)need;
+        char *p = (char *)std::realloc(buf, next + 1);
+        if (!p)
+            std::abort();
+        buf = p;
+        room = next;
+    }
+    void init(const char *s, size_t n) {
+        if (n > 4095)
+            std::abort();
+        room = (int)n;
+        used = (int)n;
+        buf = (char *)std::malloc(n + 1);
+        if (!buf)
+            std::abort();
+        if (n)
+            std::memcpy(buf, s, n);
+        buf[used] = 0;
+    }
+    // A suffix of this string may itself be the argument. Preserve the
+    // offset before growing the buffer and use overlap-safe byte movement.
+    void put(int start, const char *s, size_t n) {
+        if (n > 4095)
+            std::abort();
+        int offset = -1;
+        if (s >= buf && s <= buf + used)
+            offset = (int)(s - buf);
+        int end = start + (int)n;
+        grow(end);
+        if (offset >= 0)
+            s = buf + offset;
+        if (n)
+            std::memmove(buf + start, s, n);
+        used = end;
+        buf[used] = 0;
+    }
+public:
+    using size_type = size_t;
+    using value_type = char;
+    using iterator = char *;
+    using const_iterator = const char *;
+    string() { init("", 0); }
+    string(const char *s) { init(s, std::strlen(s)); }
+    string(const char *s, size_t n) { init(s, n); }
+    string(const string &s) { init(s.buf, s.used); }
+    string(size_t n, char ch) {
+        init("", 0);
+        resize(n, ch);
+    }
+    ~string() { std::free(buf); }
+    size_t size() const { return used; }
+    size_t length() const { return used; }
+    size_t capacity() const { return room; }
+    bool empty() const { return used == 0; }
+    void reserve(size_t n) { grow(n); }
+    char &operator[](size_t i) { return buf[i]; }
+    const char &operator[](size_t i) const { return buf[i]; }
+    char &front() { return buf[0]; }
+    const char &front() const { return buf[0]; }
+    char &back() { return buf[used - 1]; }
+    const char &back() const { return buf[used - 1]; }
+    char *data() { return buf; }
+    const char *data() const { return buf; }
+    const char *c_str() const { return buf; }
+    char *begin() { return buf; }
+    const char *begin() const { return buf; }
+    char *end() { return buf + used; }
+    const char *end() const { return buf + used; }
+    void clear() { used = 0; buf[0] = 0; }
+    void push_back(char ch) {
+        grow(used + 1);
+        buf[used] = ch;
+        ++used;
+        buf[used] = 0;
+    }
+    void pop_back() { --used; buf[used] = 0; }
+    void resize(size_t n, char ch = 0) {
+        grow(n);
+        while (used < (int)n) {
+            buf[used] = ch;
+            ++used;
+        }
+        used = (int)n;
+        buf[used] = 0;
+    }
+    string &append(const char *s) { put(used, s, std::strlen(s)); return *this; }
+    string &append(const char *s, size_t n) { put(used, s, n); return *this; }
+    string &append(const string &s) { put(used, s.buf, s.used); return *this; }
+    string &operator+=(char ch) { push_back(ch); return *this; }
+    string &operator+=(const char *s) { return append(s); }
+    string &operator+=(const string &s) { return append(s); }
+    string &operator=(const char *s) { put(0, s, std::strlen(s)); return *this; }
+    string &operator=(const string &s) { put(0, s.buf, s.used); return *this; }
+};
+}

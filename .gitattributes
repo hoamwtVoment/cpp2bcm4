@@ -1,0 +1,6 @@
+# Keep the imported bytes (including the original mixture of CRLF and LF).
+* -text
+*.bcm4 binary
+*.exe binary
+*.dll binary
+*.zip binary

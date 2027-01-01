@@ -1,0 +1,49 @@
+#pragma once
+#include <cstddef>
+
+namespace std {
+// Target-side aggregate. Its single field is also the backing store used by
+// range-for. Keep the two layouts in sync with Compiler::arrayStorage.
+template<class T, size_t N> struct array {
+    static_assert(N > 0, "cpp2bcm4: zero-length std::array is not supported");
+    using value_type = T;
+    using size_type = size_t;
+    using difference_type = ptrdiff_t;
+    using reference = T &;
+    using const_reference = const T &;
+    using pointer = T *;
+    using const_pointer = const T *;
+    using iterator = T *;
+    using const_iterator = const T *;
+
+    T __elements[N];
+    constexpr T &operator[](size_t i) { return __elements[i]; }
+    constexpr const T &operator[](size_t i) const { return __elements[i]; }
+    constexpr T &front() { return __elements[0]; }
+    constexpr const T &front() const { return __elements[0]; }
+    constexpr T &back() { return __elements[N - 1]; }
+    constexpr const T &back() const { return __elements[N - 1]; }
+    constexpr T *data() { return __elements; }
+    constexpr const T *data() const { return __elements; }
+    constexpr T *begin() { return __elements; }
+    constexpr const T *begin() const { return __elements; }
+    constexpr const T *cbegin() const { return __elements; }
+    constexpr T *end() { return __elements + N; }
+    constexpr const T *end() const { return __elements + N; }
+    constexpr const T *cend() const { return __elements + N; }
+    constexpr size_t size() const { return N; }
+    constexpr size_t max_size() const { return N; }
+    constexpr bool empty() const { return false; }
+    void fill(const T &value) {
+        for (size_t i = 0; i < N; ++i)
+            __elements[i] = value;
+    }
+    void swap(array &other) {
+        for (size_t i = 0; i < N; ++i) {
+            T temp = __elements[i];
+            __elements[i] = other.__elements[i];
+            other.__elements[i] = temp;
+        }
+    }
+};
+} // namespace std

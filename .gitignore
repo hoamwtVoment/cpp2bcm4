@@ -1,0 +1,31 @@
+# Rebuildable Kitten projects and native release artifacts
+*.bcm4
+*.exe
+*.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.obj
+*.pch
+*.zip
+*.bundle
+
+# Out-of-source builds, CMake cache and IDE state
+/build*/
+/cmake-build-*/
+/out/
+/dist/
+/work/
+/Testing/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/CTestTestfile.cmake
+/CMakeUserPresets.json
+/.vs/
+/.vscode/
+*.user
+*.suo
+*.log
+*.tmp

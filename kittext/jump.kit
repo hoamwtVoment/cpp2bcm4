@@ -1,0 +1,22 @@
+// A / D or left / right. Press Space on the ground to jump.
+start {
+    let x = 0;
+    let y = -180;
+    let vy = 0;
+    size(70);
+    forever {
+        if key("A") || key("Left") { x = x - 8; }
+        if key("D") || key("Right") { x = x + 8; }
+        if x < -400 { x = -400; }
+        if x > 400 { x = 400; }
+        if key("Space") && y == -180 { vy = 18; }
+        vy = vy - 1;
+        y = y + vy;
+        if y < -180 {
+            y = -180;
+            vy = 0;
+        }
+        goto(x, y);
+        wait(0.03);
+    }
+}

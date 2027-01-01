@@ -1,0 +1,14 @@
+start {
+    let step = 1;
+    clear();
+    penSize(3);
+    goto(0, 0);
+    down();
+    repeat 80 {
+        move(4 * step);
+        turn(91);
+        wait(0.025);
+        step = step + 1;
+    }
+    up();
+}
